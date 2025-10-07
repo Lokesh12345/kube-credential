@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  issuer:
+    build:
+      context: ./backend/issuer
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - WORKER_NAME=issuer-local
+      - DATA_DIR=/data
+    volumes:
+      - issuer-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:4000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - kube-credential-net
+
+  verifier:
+    build:
+      context: ./backend/verifier
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - WORKER_NAME=verifier-local
+      - DATA_DIR=/data
+      - ISSUER_URL=http://issuer:4000
+    volumes:
+      - verifier-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - kube-credential-net
+    depends_on:
+      - issuer
+
+volumes:
+  issuer-data:
+  verifier-data:
+
+networks:
+  kube-credential-net:
+    driver: bridge

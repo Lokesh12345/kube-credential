@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-credential-issuer
+  labels:
+    app: kube-credential-issuer
+    tier: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: kube-credential-issuer
+  template:
+    metadata:
+      labels:
+        app: kube-credential-issuer
+    spec:
+      containers:
+      - name: issuer
+        image: <YOUR_ECR_REGISTRY>/kube-credential-issuer:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 4000
+          name: http
+        env:
+        - name: PORT
+          value: "4000"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: DATA_DIR
+          value: "/data"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4000
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 4000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-credential-issuer
+  labels:
+    app: kube-credential-issuer
+spec:
+  type: ClusterIP
+  selector:
+    app: kube-credential-issuer
+  ports:
+  - port: 4000
+    targetPort: 4000
+    protocol: TCP
+    name: http

@@ -1,0 +1,26 @@
+{
+  "verifications": [
+    {
+      "id": 1,
+      "credential_hash": "74da2bb0a9948b5250b2b27a9af9fa954001141c422cdae3ff8f389b0fcaa905",
+      "verified_at": "2025-10-06T17:00:05.343Z",
+      "worker": "lokeshs-MacBook-Air.local",
+      "result": "valid"
+    },
+    {
+      "id": 2,
+      "credential_hash": "ca81ed02ab888160c5591f1d1c819b2ae3a6f922f87ceecae234c90ca2d3f487",
+      "verified_at": "2025-10-06T17:09:52.569Z",
+      "worker": "lokeshs-MacBook-Air.local",
+      "result": "invalid"
+    },
+    {
+      "id": 3,
+      "credential_hash": "4597afee08d8e6de3a8a0fb38df19789652b26df020adf51849d6873027cc53a",
+      "verified_at": "2025-10-06T17:11:47.124Z",
+      "worker": "lokeshs-MacBook-Air.local",
+      "result": "invalid"
+    }
+  ],
+  "nextId": 4
+}
